@@ -58,24 +58,6 @@ let
     tag = "boost-1.91.0";
     hash = "sha256-/a3wW6hMQwxrxs7pX3KKZGKFTm78HALaquBAwDMJfq4=";
   };
-  # slang >=11.0 wants Catch2 >=3.15 (FIND_PACKAGE_ARGS 3.15); nixpkgs is
-  # still on 3.14.0, so pin to the version slang itself FetchContent-pins.
-  # Drop this once nixpkgs' catch2_3 catches up.
-  catch2_3_pinned = catch2_3.overrideAttrs (
-    o:
-    let
-      version = "3.15.1";
-    in
-    {
-      src = fetchFromGitHub {
-        owner = "catchorg";
-        repo = "catch2";
-        tag = "v${version}";
-        hash = "sha256-JSMAlIDanPLzxhvFXeF3T5NQkj8Gye+bT92OjZS+XOs=";
-      };
-      inherit version;
-    }
-  );
 in
 stdenv.mkDerivation {
   pname = "slang";
@@ -87,7 +69,7 @@ stdenv.mkDerivation {
   ++ lib.optional enableMimalloc mimalloc;
   buildInputs = [
     python3
-    catch2_3_pinned
+    catch2_3
   ];
 
   # slang >=11.0 pulls in toml++, satisfied via its FIND_PACKAGE_ARGS 3.4 so
