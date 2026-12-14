@@ -125,9 +125,9 @@ let
             # so on our LLVM it fails as "Reversed (or previously applied)".
             # nixpkgs still applies it unconditionally (as of 2026-12);
             # drop this filter once nixpkgs gates it on the LLVM version.
-            patches = lib.filter (
-              p: !(lib.hasSuffix "mlir-tablegen-imported-target.patch" (toString p))
-            ) (old.patches or [ ]);
+            patches = lib.filter (p: !(lib.hasSuffix "mlir-tablegen-imported-target.patch" (toString p))) (
+              old.patches or [ ]
+            );
 
             # Not strictly needed but propagates.
             hardeningDisable = (old.hardeningDisable or [ ]) ++ [
