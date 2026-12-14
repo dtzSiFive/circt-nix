@@ -3,6 +3,8 @@
   fetchpatch,
   applyPatches,
   runCommand,
+  stdenv,
+  libiconv,
   circtSrc,
   llvmRev,
   llvmPackages,
@@ -49,7 +51,10 @@ let
     (lib.cmakeBool "BUILD_SHARED_LIBS" buildSharedLibs)
   ]
   ++ lib.optional enableAssertions (lib.cmakeBool "LLVM_ENABLE_ASSERTIONS" true)
-  ++ lib.optional hostOnly "-DLLVM_TARGETS_TO_BUILD=host";
+  ++ lib.optional hostOnly "-DLLVM_TARGETS_TO_BUILD=host"
+  ++ darwinIconvCMakeFlags;
+
+  darwinIconvCMakeFlags = lib.optional stdenv.hostPlatform.isDarwin "-DXcode_Iconv_LIBRARY=${lib.getLib libiconv}/lib/libiconv.dylib";
 
   noCheck =
     p:
@@ -75,6 +80,11 @@ let
   # Optionally tweak the build for libllvm and mlir packages.
   llvmPkgs = baseLLVMPkgs.overrideScope (
     selfLLVM: superLLVM: {
+      # Configures the whole llvm tree (incl. llvm-strings) even though it
+      # only builds the tablegen targets.
+      tblgen = superLLVM.tblgen.override {
+        devExtraCmakeFlags = darwinIconvCMakeFlags;
+      };
       libllvm =
         ((noCheck superLLVM.libllvm).override {
           inherit enableSharedLibraries;
