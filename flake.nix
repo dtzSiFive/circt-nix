@@ -73,10 +73,10 @@
       # circtSrc below is fetched with submodules included, so build
       # content always matches it regardless.
       circtPin = {
-        version = "1.165.0";
-        rev = "2caf2c0ed1d1e1a0806362030be2c9c27881d54b";
-        hash = "sha256-C70lF5fr9ge//sW28ui/aH47Zo42yUfwWHswPG0eG5A=";
-        llvmRev = "aa4455f06d7145f81ad1671a0d1cf7962079a457";
+        version = "1.166.0";
+        rev = "1444a45bfafa6845fc2f4f2df621a5f97a08bd7d";
+        hash = "sha256-ygFTlwpA+ivpjgwq6P5ZxQdhEjCipel4rGtvEH9RDKs=";
+        llvmRev = "a2ff16f7bae77afb252dc54dc7df4b6a9df12e35";
       };
 
       overlay =
