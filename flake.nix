@@ -73,9 +73,9 @@
       # circtSrc below is fetched with submodules included, so build
       # content always matches it regardless.
       circtPin = {
-        version = "1.166.0";
-        rev = "1444a45bfafa6845fc2f4f2df621a5f97a08bd7d";
-        hash = "sha256-ygFTlwpA+ivpjgwq6P5ZxQdhEjCipel4rGtvEH9RDKs=";
+        version = "1.166.1";
+        rev = "3424f657bf0edbce69244d846c97838c413ffbe6";
+        hash = "sha256-YqI+jvI8hGy8fzx+763aqKU55uosSFuq3L3E1dasAD4=";
         llvmRev = "a2ff16f7bae77afb252dc54dc7df4b6a9df12e35";
       };
 
