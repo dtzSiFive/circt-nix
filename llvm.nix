@@ -56,6 +56,19 @@ let
 
   darwinIconvCMakeFlags = lib.optional stdenv.hostPlatform.isDarwin "-DXcode_Iconv_LIBRARY=${lib.getLib libiconv}/lib/libiconv.dylib";
 
+  # Drop nixpkgs patches (matched by file name) that no longer apply to our
+  # newer-than-nixpkgs LLVM.
+  dropPatches =
+    names: patches: lib.filter (p: !(lib.any (n: lib.hasSuffix n (toString p)) names)) patches;
+
+  # LLVM deleted lit's external shell (llvm/llvm-project#249895, reapplying
+  # #210433), and with it the executeScript() this patch modifies. lit's
+  # internal shell spawns test commands directly with the configured
+  # environment, so the DYLD_LIBRARY_PATH re-export is no longer needed.
+  # nixpkgs gates the patch to LLVM < 24 in NixOS/nixpkgs#602172; drop
+  # this once our nixpkgs has that.
+  obsoleteLitPatches = [ "lit-shell-script-runner-set-dyld-library-path.patch" ];
+
   noCheck =
     p:
     p.overrideAttrs (o: {
@@ -82,9 +95,13 @@ let
     selfLLVM: superLLVM: {
       # Configures the whole llvm tree (incl. llvm-strings) even though it
       # only builds the tablegen targets.
-      tblgen = superLLVM.tblgen.override {
-        devExtraCmakeFlags = darwinIconvCMakeFlags;
-      };
+      tblgen =
+        (superLLVM.tblgen.override {
+          devExtraCmakeFlags = darwinIconvCMakeFlags;
+        }).overrideAttrs
+          (old: {
+            patches = dropPatches obsoleteLitPatches (old.patches or [ ]);
+          });
       libllvm =
         ((noCheck superLLVM.libllvm).override {
           inherit enableSharedLibraries;
@@ -95,6 +112,7 @@ let
             passthru = (old.passthru or { }) // {
               inherit buildSharedLibs;
             };
+            patches = dropPatches obsoleteLitPatches (old.patches or [ ]);
             # nixpkgs' cc-wrapper unconditionally injects
             # `-D_LIBCPP_HARDENING_MODE=...` (it's a no-op for our
             # libstdc++ build), but LLVM's own build also defines it
@@ -125,9 +143,7 @@ let
             # so on our LLVM it fails as "Reversed (or previously applied)".
             # nixpkgs still applies it unconditionally (as of 2026-12);
             # drop this filter once nixpkgs gates it on the LLVM version.
-            patches = lib.filter (p: !(lib.hasSuffix "mlir-tablegen-imported-target.patch" (toString p))) (
-              old.patches or [ ]
-            );
+            patches = dropPatches [ "mlir-tablegen-imported-target.patch" ] (old.patches or [ ]);
 
             # Not strictly needed but propagates.
             hardeningDisable = (old.hardeningDisable or [ ]) ++ [
